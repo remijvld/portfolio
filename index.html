@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="description" content="Skooby — full-stack web developer and RedM systems architect based in France. Hand-coded HTML/CSS/JS, Node &amp; FastAPI backends, Lua/NUI systems for RedM. Freelance, open to work."/>
+<meta name="keywords" content="Skooby, full-stack developer, freelance web developer France, RedM developer, Lua scripting, Cfx.re, NUI, Node.js, FastAPI, auto-entrepreneur"/>
+<meta name="author" content="Skooby"/>
+<meta name="robots" content="index, follow"/>
+<meta name="color-scheme" content="dark"/>
+<meta name="theme-color" content="#030305"/>
+<link rel="canonical" href="https://skooby.dev/"/>
+
+<!-- Open Graph / social -->
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Skooby — Code Universe"/>
+<meta property="og:url" content="https://skooby.dev/"/>
+<meta property="og:title" content="Skooby — I build worlds that run on code"/>
+<meta property="og:description" content="Full-stack web developer &amp; RedM systems architect based in France. Hand-coded builds, real deploys, real users."/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:locale:alternate" content="fr_FR"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Skooby — I build worlds that run on code"/>
+<meta name="twitter:description" content="Full-stack web developer &amp; RedM systems architect based in France."/>
+
+<title>Skooby — Code Universe</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030305'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-style='italic' font-size='34' fill='%23e8c478' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Skooby",
+  "url": "https://skooby.dev/",
+  "jobTitle": "Full-Stack Web Developer",
+  "description": "Independent full-stack web developer and RedM (Cfx.re) systems architect based in mainland France.",
+  "knowsAbout": ["HTML", "CSS", "JavaScript", "Node.js", "FastAPI", "Python", "Lua", "RedM", "Cfx.re"],
+  "address": { "@type": "PostalAddress", "addressCountry": "FR" },
+  "sameAs": []
+}
+</script>
+
+<!-- Split by concern rather than one monolithic stylesheet — see each
+     file's header comment for what belongs there and why. Order matters:
+     variables before everything that consumes them, boot.css last since
+     it's the most specific to a single, self-contained component. -->
+<link rel="stylesheet" href="css/variables.css"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/animations.css"/>
+<link rel="stylesheet" href="css/layout.css"/>
+<link rel="stylesheet" href="css/components.css"/>
+<link rel="stylesheet" href="css/boot.css"/>
+
+<noscript><style>
+  /* No JS means boot.js never runs, so the page is never gated in the
+     first place — the overlay itself just needs to get out of the way,
+     and reveals need to default visible instead of waiting for GSAP. */
+  #boot{ display:none !important; }
+  .reveal{ opacity:1 !important; transform:none !important; }
+</style></noscript>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to content</a>
+
+<!-- =================================================================
+     BOOT SEQUENCE — see css/boot.css and js/boot.js
+================================================================== -->
+<div class="boot" id="boot" role="region" aria-label="System startup">
+  <div class="boot-vignette" aria-hidden="true"></div>
+  <div class="boot-scan" aria-hidden="true"></div>
+  <div class="boot-hex left" id="bootHexLeft" aria-hidden="true"></div>
+  <div class="boot-hex right" id="bootHexRight" aria-hidden="true"></div>
+
+  <div class="boot-gate" id="bootGate">
+    <button class="boot-btn hud-panel btn-primary" id="bootBtn" type="button">
+      <span data-i18n="boot.btn">Initialize Core</span>
+    </button>
+    <p class="boot-hint" data-i18n="boot.hint">Click, or press Enter, to begin</p>
+    <button class="boot-sound" id="bootSound" type="button" aria-pressed="false">
+      <span class="boot-sound-icon" aria-hidden="true"></span>
+      <span class="boot-sound-label" data-i18n="boot.soundOff">Sound off</span>
+    </button>
+  </div>
+
+  <div class="boot-term" id="bootTerm" hidden>
+    <div class="boot-term-lines" id="bootLines" aria-hidden="true"></div>
+    <div class="boot-term-foot">
+      <div class="boot-bar"><div class="boot-bar-fill" id="bootBarFill"></div></div>
+      <div class="boot-pct" id="bootPct">0%</div>
+    </div>
+    <!-- Announces once per completed phase, not per typed character —
+         the visual typewriter above updates every ~14ms, which would
+         flood a screen reader with partial-word fragments if this
+         region were attached to it directly. -->
+    <p class="sr-only" id="bootAnnounce" role="status" aria-live="polite"></p>
+  </div>
+  <button class="boot-skip" id="bootSkip" type="button" hidden data-i18n="boot.skip">Skip intro →</button>
+</div>
+<div class="boot-flash" id="bootFlash" aria-hidden="true"></div>
+
+<!-- =================================================================
+     BACKDROP LAYERS
+================================================================== -->
+<canvas id="stars-canvas" aria-hidden="true"></canvas>
+<canvas id="drift-canvas" aria-hidden="true"></canvas>
+<div class="bg-orbs" id="bgOrbs" aria-hidden="true">
+  <div class="orb orb1" data-speed="0.05"></div>
+  <div class="orb orb2" data-speed="0.09"></div>
+  <div class="orb orb3" data-speed="0.04"></div>
+  <div class="orb orb4" data-speed="0.07"></div>
+  <div class="orb orb5" data-speed="0.03"></div>
+</div>
+<div id="noise" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div id="spb" role="progressbar" aria-label="Scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+<nav id="nav" aria-label="Primary">
+  <div class="nbrand"><span class="nb-dot" aria-hidden="true"></span><span class="n-word">Skooby</span></div>
+  <ul class="nlinks">
+    <li><a href="#hero" class="act" data-i18n="nav.origin">Origin</a></li>
+    <li><a href="#about" data-i18n="nav.log">Log</a></li>
+    <li><a href="#skills" data-i18n="nav.systems">Systems</a></li>
+    <li><a href="#work" data-i18n="nav.worlds">Worlds</a></li>
+    <li><a href="#testimonials" data-i18n="nav.echoes">Echoes</a></li>
+    <li><a href="#contact" data-i18n="nav.signal">Signal</a></li>
+  </ul>
+  <div class="nright">
+    <div class="lsw" role="group" aria-label="Language">
+      <button class="lb on" data-lang="en" aria-pressed="true" onclick="SKOOBY.setLang('en')">EN</button>
+      <button class="lb" data-lang="fr" aria-pressed="false" onclick="SKOOBY.setLang('fr')">FR</button>
+    </div>
+    <a class="btn-hire" href="#contact" data-i18n="nav.cta">Open a channel</a>
+  </div>
+  <button class="burger" onclick="toggleMenu()" aria-expanded="false" aria-controls="mobmenu" aria-label="Open menu">
+    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+  </button>
+</nav>
+<div class="mobmenu" id="mobmenu" role="dialog" aria-modal="true" aria-label="Mobile navigation" hidden>
+  <a href="#hero" onclick="closeMob()" data-i18n="nav.origin">Origin</a>
+  <a href="#about" onclick="closeMob()" data-i18n="nav.log">Log</a>
+  <a href="#skills" onclick="closeMob()" data-i18n="nav.systems">Systems</a>
+  <a href="#work" onclick="closeMob()" data-i18n="nav.worlds">Worlds</a>
+  <a href="#testimonials" onclick="closeMob()" data-i18n="nav.echoes">Echoes</a>
+  <a href="#contact" onclick="closeMob()" data-i18n="nav.signal">Signal</a>
+  <div class="mob-lsw" role="group" aria-label="Language">
+    <button class="lb on" data-lang="en" aria-pressed="true" onclick="SKOOBY.setLang('en')">EN</button>
+    <button class="lb" data-lang="fr" aria-pressed="false" onclick="SKOOBY.setLang('fr')">FR</button>
+  </div>
+</div>
+
+<main id="main-content">
+
+  <!-- ================= HERO ================= -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow reveal" data-r><span class="line" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Code Universe — Skooby, Full-Stack Developer</span><span class="tcursor" aria-hidden="true"></span></div>
+      <h1 class="hero-title">
+        <span class="l1 reveal" data-r data-i18n="hero.l1">I don't build websites.</span>
+        <span class="l2 reveal" data-r data-i18n="hero.l2">I build worlds that run on code.</span>
+      </h1>
+      <p class="hero-sub reveal" data-r data-i18n="hero.sub">Eighteen, based in France, working independently under the name <strong>Skooby</strong>. Every project below is a small universe — a system of decisions in HTML, CSS, JavaScript, Node, Python and Lua, built entirely by hand.</p>
+      <div class="hero-ctas reveal" data-r>
+        <a class="btn-primary" href="#work" data-i18n="hero.cta1">Explore the worlds</a>
+        <a class="btn-secondary" href="#contact" data-i18n="hero.cta2">Open a channel</a>
+      </div>
+      <div class="hero-coords reveal" data-r>
+        <span data-i18n="hero.c1k">Position<b data-i18n="hero.c1v">Mainland France</b></span>
+        <span data-i18n="hero.c2k">Status<b data-i18n="hero.c2v">Freelance — open to work</b></span>
+        <span data-i18n="hero.c3k">Core stack<b>JS · Node · Python · Lua</b></span>
+        <span data-i18n="hero.c4k">Also building<b data-i18n="hero.c4v">RedM / Cfx.re systems</b></span>
+        <span data-i18n="hero.c5k">Local time<b id="localTime">—:—</b></span>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span data-i18n="hero.scroll">Scroll</span><div class="stem"></div></div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="inner">
+      <div class="sec-tag" data-i18n="about.tag">001 — Transmission Log</div>
+      <div class="ab-grid">
+        <div>
+          <h2 class="ab-head reveal" data-r data-i18n="about.head">Two worlds, <span class="gold">one architect.</span></h2>
+          <div class="ab-body">
+            <p class="reveal" data-r data-i18n="about.p1">Most of my work splits between two systems that rarely share a room. One is the open web — hand-coded HTML, CSS and JavaScript, Node and FastAPI underneath, deployed on Netlify, Render and Vercel. The other is <strong>RedM</strong>, Cfx.re's multiplayer framework for Red Dead Redemption 2, where I write Lua scripts and NUI interfaces that hold up under real players and real load.</p>
+            <p class="reveal" data-r data-i18n="about.p2">Different languages, same instinct: understand the machine underneath before you decorate the surface. I'd rather ship something smaller and correct than something impressive and fragile.</p>
+            <p class="reveal" data-r data-i18n="about.p3">Right now I'm moving from personal and community projects into <strong>freelance work</strong> — registering as an auto-entrepreneur in France and taking on clients through Malt and ComeUp.</p>
+          </div>
+          <div class="ab-vals reveal" data-r>
+            <div class="av"><div class="av-l" data-i18n="about.v1">Craft over shortcuts — no frameworks unless they earn their place.</div></div>
+            <div class="av"><div class="av-l" data-i18n="about.v2">Systems, not screens — the logic underneath matters most.</div></div>
+            <div class="av"><div class="av-l" data-i18n="about.v3">Shipped, not theoretical — live sites, real servers, real users.</div></div>
+          </div>
+        </div>
+        <div class="ab-card hud-panel reveal" data-r>
+          <span class="hud-panel-tag" data-i18n="about.cardTag">Field Dossier</span>
+          <div class="ab-card-row"><span class="k" data-i18n="about.k1">Designation</span><span class="v">Skooby</span></div>
+          <div class="ab-card-row"><span class="k" data-i18n="about.k2">Discipline</span><span class="v" data-i18n="about.v2b">Full-stack web dev</span></div>
+          <div class="ab-card-row"><span class="k" data-i18n="about.k3">Also</span><span class="v" data-i18n="about.v3b">RedM / Lua scripting</span></div>
+          <div class="ab-card-row"><span class="k" data-i18n="about.k4">Palette</span><span class="v" data-i18n="about.v4b">Noir · Ivory · Gold</span></div>
+          <div class="ab-card-row"><span class="k" data-i18n="about.k5">Deploys via</span><span class="v">Netlify · Render · Vercel</span></div>
+          <div class="ab-card-row"><span class="k" data-i18n="about.k6">Availability</span><span class="v" data-i18n="about.v6b">Freelance, remote</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS / CONSTELLATIONS ================= -->
+  <section id="skills">
+    <div class="inner">
+      <div class="sec-tag" data-i18n="skills.tag">002 — Orbit Systems</div>
+      <div class="sk-hrow">
+        <h2 class="sk-head reveal" data-r data-i18n="skills.head">Two systems,<br/><span class="it">one architect.</span></h2>
+        <p class="sk-sub reveal" data-r data-i18n="skills.sub">Every skill orbits a core. Two independent systems, built for different problems, connected by the same shared tooling.</p>
+      </div>
+
+      <div class="orbit-systems">
+        <div class="orbit-panel hud-panel reveal" data-r>
+          <div class="orbit-panel-head op-web"><i></i><span data-i18n="skills.leg1">Web constellation</span></div>
+          <div class="orbit-stage">
+            <div class="orbit-ring web"></div>
+            <div class="orbit-marker-wrap web"><span class="orbit-marker web"></span></div>
+            <div class="orbit-core web"><span>Web</span></div>
+            <div class="orbit-node web" style="top:12%;left:50%">
+              <div class="dot"></div><div class="lbl">HTML5</div><div class="sub">Semantic structure</div>
+            </div>
+            <div class="orbit-node web" style="top:38.3%;left:86.1%">
+              <div class="dot"></div><div class="lbl">CSS3</div><div class="sub">Motion &amp; layout</div>
+            </div>
+            <div class="orbit-node web" style="top:80.7%;left:72.3%">
+              <div class="dot"></div><div class="lbl">JavaScript</div><div class="sub">Vanilla, interactive</div>
+            </div>
+            <div class="orbit-node web" style="top:80.7%;left:27.7%">
+              <div class="dot"></div><div class="lbl">Node.js</div><div class="sub">Express APIs</div>
+            </div>
+            <div class="orbit-node web" style="top:38.3%;left:13.9%">
+              <div class="dot"></div><div class="lbl">Python</div><div class="sub">FastAPI backends</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="orbit-panel hud-panel reveal" data-r>
+          <div class="orbit-panel-head op-redm"><i></i><span data-i18n="skills.leg2">RedM constellation</span></div>
+          <div class="orbit-stage">
+            <div class="orbit-ring redm"></div>
+            <div class="orbit-marker-wrap redm"><span class="orbit-marker redm"></span></div>
+            <div class="orbit-core redm"><span>RedM</span></div>
+            <div class="orbit-node redm" style="top:12%;left:50%">
+              <div class="dot"></div><div class="lbl">Lua</div><div class="sub">RedM scripting</div>
+            </div>
+            <div class="orbit-node redm" style="top:38.3%;left:86.1%">
+              <div class="dot"></div><div class="lbl">RedM</div><div class="sub">Cfx.re framework</div>
+            </div>
+            <div class="orbit-node redm" style="top:80.7%;left:72.3%">
+              <div class="dot"></div><div class="lbl">NUI</div><div class="sub">HTML/JS interfaces</div>
+            </div>
+            <div class="orbit-node redm" style="top:80.7%;left:27.7%">
+              <div class="dot"></div><div class="lbl">Natives</div><div class="sub">FiveM/RedM API</div>
+            </div>
+            <div class="orbit-node redm" style="top:38.3%;left:13.9%">
+              <div class="dot"></div><div class="lbl">Diagnostics</div><div class="sub">Crash &amp; perf tooling</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sk-tools-label" data-i18n="skills.leg3">Shared tooling</div>
+      <div class="sk-tools reveal" data-r>
+        <div class="sk-tool" data-i18n="skills.t1">Git — version control</div>
+        <div class="sk-tool" data-i18n="skills.t2">Netlify — static deploys</div>
+        <div class="sk-tool" data-i18n="skills.t3">Render — services & bots</div>
+        <div class="sk-tool" data-i18n="skills.t4">Vercel — Next.js hosting</div>
+        <div class="sk-tool" data-i18n="skills.t5">Figma — interface design</div>
+        <div class="sk-tool" data-i18n="skills.t6">Cfx.re — RedM ecosystem</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORK / PLANETS ================= -->
+  <section id="work">
+    <div class="inner">
+      <div class="sec-tag" data-i18n="work.tag">003 — Charted Worlds</div>
+      <div class="wk-hrow">
+        <h2 class="wk-head reveal" data-r data-i18n="work.head">Selected <span class="it">projects.</span></h2>
+        <p class="wk-sub reveal" data-r data-i18n="work.sub">Each one shipped, deployed, and used by real people — not a mockup.</p>
+      </div>
+      <div class="planet-list">
+
+        <a class="planet reveal" data-r style="--sphere-glow: rgba(201,165,90,.55)" href="https://zenkaiacademy.netlify.app" target="_blank" rel="noopener">
+          <div class="p-orb"><div class="ring"></div>
+            <div class="sphere" style="background:radial-gradient(circle at 32% 28%, #f0ece2, #c9a55a 42%, #4a3616 100%)"></div>
+          </div>
+          <div>
+            <div class="p-num">01</div>
+            <div class="p-tag" data-i18n="work.p1.tag">Live — 2026</div>
+            <div class="p-title">Zenkai Academy</div>
+            <div class="p-desc" data-i18n="work.p1.desc">A full web platform for a women's football academy in France — single-page site, admin gallery system, Cloudinary media pipeline, and a course calendar, entirely hand-coded from scratch and tuned for search indexation.</div>
+            <div class="p-tech">HTML · CSS · JavaScript · Cloudinary · Netlify</div>
+            <div class="p-link" data-i18n="work.p1.link">Visit the site → zenkaiacademy.netlify.app</div>
+          </div>
+        </a>
+
+        <div class="planet reveal" data-r style="--sphere-glow: rgba(138,95,201,.55)">
+          <div class="p-orb"><div class="ring"></div>
+            <div class="sphere" style="background:radial-gradient(circle at 32% 28%, #ead9ff, #8a5fc9 42%, #2b1a47 100%)"></div>
+          </div>
+          <div>
+            <div class="p-num">02</div>
+            <div class="p-tag" data-i18n="work.p2.tag">Windows desktop</div>
+            <div class="p-title">Skooby Macro</div>
+            <div class="p-desc" data-i18n="work.p2.desc">A full desktop automation app for Windows with a glassmorphism UI, built end to end and packaged as a proper installer — explored as a standalone commercial product beyond the portfolio.</div>
+            <div class="p-tech">Python · PySide6 · PyInstaller · Inno Setup</div>
+          </div>
+        </div>
+
+        <div class="planet reveal" data-r style="--sphere-glow: rgba(216,92,92,.45)">
+          <div class="p-orb"><div class="ring"></div>
+            <div class="sphere" style="background:radial-gradient(circle at 32% 28%, #f5dede, #b85c5c 42%, #3a1616 100%)"></div>
+          </div>
+          <div>
+            <div class="p-num">03</div>
+            <div class="p-tag" data-i18n="work.p3.tag">Windows desktop</div>
+            <div class="p-title">Skooby Uninstaller</div>
+            <div class="p-desc" data-i18n="work.p3.desc">A clean, dark-themed Windows utility that fully removes leftover files, folders and registry entries that regular uninstalls leave behind — same glassmorphism visual language as Skooby Macro, built to feel like part of the same suite.</div>
+            <div class="p-tech">Python · PySide6 · PyInstaller · Inno Setup</div>
+          </div>
+        </div>
+
+        <div class="planet reveal" data-r style="--sphere-glow: rgba(201,165,90,.4)">
+          <div class="p-orb"><div class="ring"></div>
+            <div class="sphere" style="background:radial-gradient(circle at 32% 28%, #f4f0e6, #8c6e32 45%, #241a08 100%)"></div>
+          </div>
+          <div>
+            <div class="p-num">04</div>
+            <div class="p-tag">RedM / Cfx.re</div>
+            <div class="p-title" data-i18n="work.p4.title">RedM Systems &amp; Tools</div>
+            <div class="p-desc" data-i18n="work.p4.desc">A cluster of Lua scripts and NUI interfaces for RedM roleplay servers — ped changer menus, weather and time control, multi-passenger fixes, crash diagnostics, and sanctions tooling built for real moderation teams.</div>
+            <div class="p-tech">Lua · Cfx.re natives · NUI · JavaScript</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS / SIGNALS RECEIVED ================= -->
+  <section id="testimonials">
+    <div class="inner">
+      <div class="sec-tag" data-i18n="testi.tag">004 — Signals Received</div>
+      <div class="ts-hrow">
+        <h2 class="ts-head reveal" data-r data-i18n="testi.head">Voices from<br/><span class="it">the field.</span></h2>
+        <p class="ts-sub reveal" data-r data-i18n="testi.sub">Real clients, real projects. Every signal below came in after a build shipped.</p>
+      </div>
+      <div class="ts-grid">
+
+        <div class="ts-card hud-panel reveal" data-r>
+          <span class="hud-panel-tag" data-i18n="testi.cardTag">Signal Transcript</span>
+          <span class="ts-quote-mark" aria-hidden="true">"</span>
+          <p class="ts-text" data-i18n="testi.t1.text">I was genuinely and pleasantly surprised by the quality and the dedication Skooby put into building my site. Beyond being an excellent developer — who got me a top-quality site in very little time — he's also a wonderful person, and we talked and laughed a lot along the way. It was a real pleasure working with him on this project, and if I had to do it again, I'd choose him without hesitation. I've never felt so confident and at ease handing a project like this to someone. I really do encourage you to trust him — he'll be more invested in building your site than you are. And thank you again, Skooby, for this incredible site. 💎</p>
+          <div class="ts-foot">
+            <div class="ts-id">
+              <div class="ts-avatar" aria-hidden="true">X</div>
+              <div>
+                <div class="ts-name">Xarensx10</div>
+                <div class="ts-role" data-i18n="testi.t1.role">Premium client</div>
+              </div>
+            </div>
+            <span class="ts-signal" role="img" aria-label="Strong signal"><i></i><i></i><i></i><i></i></span>
+          </div>
+        </div>
+
+        <div class="ts-more reveal" data-r>
+          <span class="ts-more-mark" data-i18n="testi.more.tag">Incoming</span>
+          <span class="ts-more-txt" data-i18n="testi.more.txt">More signals land here as new worlds ship.</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT / TRANSMISSION ================= -->
+  <section id="contact">
+    <div class="inner">
+      <div class="ct-wrap">
+        <div class="ct-eyebrow reveal" data-r data-i18n="contact.tag">004 — Open a Channel</div>
+        <h2 class="ct-head reveal" data-r data-i18n="contact.head">Let's build your<br/><span class="it">next world.</span></h2>
+        <p class="ct-sub reveal" data-r data-i18n="contact.sub">Currently taking on freelance work — hand-coded HTML/CSS/JS builds, Node or FastAPI backends, and RedM/Lua systems for roleplay servers.</p>
+        <div class="ct-ctas reveal" data-r>
+          <button class="btn-primary" id="discordCopyBtn" type="button" aria-describedby="discordCopyStatus">Discord — skooby_off</button>
+          <a class="btn-secondary" href="#hero" data-i18n="contact.back">Back to orbit ↑</a>
+        </div>
+        <p id="discordCopyStatus" class="sr-only" role="status" aria-live="polite"></p>
+        <div class="ct-meta reveal" data-r>
+          <span data-i18n="contact.malt">Malt <em>— profile soon</em></span>
+          <span data-i18n="contact.comeup">ComeUp <em>— profile soon</em></span>
+          <span data-i18n="contact.based">Based in France · Remote-friendly</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>© 2026 Skooby</span>
+  <span data-i18n="footer.made">Built by hand · No template</span>
+</footer>
+
+<button id="toTop" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <circle class="track" cx="24" cy="24" r="20"/>
+    <circle class="fill" cx="24" cy="24" r="20"/>
+  </svg>
+  <span class="arrow" aria-hidden="true">↑</span>
+</button>
+
+<!-- Third-party libraries first, `defer` in document order — starfield.js
+     and app.js depend on THREE / gsap already existing on window by the
+     time they run, which `defer` guarantees regardless of download speed. -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- Project modules — plain scripts on a shared window.SKOOBY namespace
+     rather than type="module", so the site still works when previewed
+     via file:// (see js/config.js for the full reasoning). -->
+<script defer src="js/config.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/audio.js"></script>
+<script defer src="js/boot.js"></script>
+<script defer src="js/starfield.js"></script>
+<script defer src="js/constellation.js"></script>
+<script defer src="js/interactions.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>

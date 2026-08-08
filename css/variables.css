@@ -1,0 +1,54 @@
+/* =========================================================
+   VARIABLES — every color, font, easing and spacing constant
+   the site uses. Nothing downstream should hard-code a hex
+   value or a cubic-bezier: if it repeats, it belongs here.
+========================================================= */
+:root{
+  color-scheme: dark;
+
+  /* --- surface --- */
+  --void:      #030305;
+  --void2:     #07070b;
+  --void3:     #0d0d13;
+
+  /* --- ink --- */
+  --ivory:     #f0ece2;
+  --ivory2:    #ddd9ce;
+  --ivory3:    #b8b4a8;
+
+  /* --- brand accent --- */
+  --gold:      #c9a55a;
+  --gold2:     #e8c478;
+  --gold3:     #8c6e32;
+
+  /* --- the two constellations (Web / RedM) --- */
+  --cosmic:    #5c7fd8;
+  --cosmic2:   #8aa4ea;
+  --nebula:    #8a5fc9;
+  --nebula2:   #b48ce0;
+
+  /* --- derived surfaces --- */
+  --gold-glow: rgba(201,165,90,0.22);
+  --gold-rim:  rgba(201,165,90,0.3);
+  --rim:       rgba(240,236,226,0.06);
+  --rim2:      rgba(240,236,226,0.1);
+  --glass:     rgba(240,236,226,0.025);
+  --glass2:    rgba(240,236,226,0.05);
+  --muted:     rgba(196,192,182,0.72);
+  --muted2:    rgba(184,180,168,0.44);
+
+  /* --- type --- */
+  --ff-ser:  'Cormorant Garamond', Georgia, serif;
+  --ff-sans: 'Outfit', sans-serif;
+  --ff-mono: 'DM Mono', monospace;
+
+  /* --- motion --- */
+  --ease:    cubic-bezier(0.16,1,0.3,1);
+  --ease2:   cubic-bezier(0.83,0,0.17,1);
+
+  /* --- structure --- */
+  --nav-h:   76px;
+}
+
+@media (prefers-reduced-motion: no-preference){ html{ scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior: auto; } }

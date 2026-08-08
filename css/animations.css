@@ -1,0 +1,54 @@
+/* =========================================================
+   ANIMATIONS — every @keyframes definition in the project,
+   plus the .reveal state GSAP animates from. Keeping motion
+   in one file makes the site's full animation vocabulary
+   readable at a glance instead of scattered across components.
+========================================================= */
+
+/* scroll-triggered content: fades/rises in via GSAP (js/interactions.js) */
+.reveal{ opacity: 0; transform: translateY(30px); }
+
+@keyframes pulse-dot{
+  0%, 100%{ opacity: .5; transform: scale(1); }
+  50%{ opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes tcursor-blink{
+  0%, 100%{ opacity: 1; }
+  50%{ opacity: 0; }
+}
+
+@keyframes cue-fall{
+  0%{ top: -40px; }
+  100%{ top: 40px; }
+}
+
+@keyframes orbit-spin{
+  from{ transform: rotate(0deg) translateX(0); }
+  to{ transform: rotate(360deg) translateX(0); }
+}
+
+@keyframes orbit-spin-ring{
+  from{ transform: translate(-50%,-50%) rotate(0deg); }
+  to{ transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+@keyframes sig-pulse{
+  0%, 100%{ opacity: .3; }
+  50%{ opacity: 1; }
+}
+
+/* "Arriving" pulse for anchor-nav jumps between sections — sells the
+   worlds/orbit metaphor used throughout without becoming a full page
+   transition. Brightness only (no layout shift), so it never fights
+   with the reveal animations already running on the target section. */
+@keyframes warp-arrive{
+  0%{ filter: brightness(1.4) saturate(1.15); }
+  100%{ filter: brightness(1) saturate(1); }
+}
+.warp-arrive{ animation: warp-arrive .6s var(--ease2); }
+
+@media (prefers-reduced-motion: reduce){
+  .warp-arrive{ animation: none; }
+  *{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
